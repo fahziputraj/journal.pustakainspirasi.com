@@ -19,6 +19,7 @@ deployment:
     - /bin/cp $THEME/styles/pim-backend.css $DEPLOYPATH/$THEME/styles/pim-backend.css
     - /bin/cp $THEME/images/pim-logo.png $THEME/images/favicon-32.png $THEME/images/apple-touch-icon.png $DEPLOYPATH/$THEME/images/
     - /bin/cp $THEME/templates/frontend/components/header.tpl $DEPLOYPATH/$THEME/templates/frontend/components/header.tpl
+    - /bin/cp $THEME/templates/frontend/components/breadcrumbs_issue.tpl $DEPLOYPATH/$THEME/templates/frontend/components/breadcrumbs_issue.tpl
     - /bin/cp $THEME/templates/frontend/components/headerHead.tpl $DEPLOYPATH/$THEME/templates/frontend/components/headerHead.tpl
     - /bin/cp $THEME/templates/frontend/components/footer.tpl $DEPLOYPATH/$THEME/templates/frontend/components/footer.tpl
     - /bin/cp $THEME/templates/frontend/pages/indexSite.tpl $DEPLOYPATH/$THEME/templates/frontend/pages/indexSite.tpl

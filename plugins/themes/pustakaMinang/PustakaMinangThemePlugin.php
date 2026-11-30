@@ -44,22 +44,31 @@ class PustakaMinangThemePlugin extends \PKP\plugins\ThemePlugin
         \PKP\plugins\Hook::add('TemplateManager::display', [$this, 'versionBackendBundle']);
         // ISSN for the journal strip, and no placeholder ISSN in Google Scholar / Dublin Core meta.
         \PKP\plugins\Hook::add('TemplateManager::display', [$this, 'prepareIssn']);
-        // Current issue id so the journal menu marks Current Issue on /issue/view/{current id}.
+        // Share the issue section between the journal menu and the breadcrumb.
         \PKP\plugins\Hook::add('TemplateManager::display', [$this, 'prepareIssueNav']);
     }
 
     /**
-     * PIM 20261128: /issue/current redirects to /issue/view/{id}, so the menu could not tell it was on
-     * the current issue. Assign its id on issue pages only (one query).
+     * Both /issue/current and the issue it redirects to belong to the Current Issue section.
      */
     public function prepareIssueNav($hookName, $args)
     {
         $request = \APP\core\Application::get()->getRequest();
         $context = $request ? $request->getContext() : null;
-        if ($context && $request->getRequestedPage() === 'issue') {
-            $current = \APP\facades\Repo::issue()->getCurrent($context->getId());
-            $args[0]->assign('pimCurrentIssueId', $current ? $current->getId() : null);
+        if (!$context || $request->getRequestedPage() !== 'issue') {
+            return false;
         }
+
+        $templateMgr = $args[0];
+        $op = $request->getRequestedOp();
+        if ($op === 'current' || $op === 'archive') {
+            $templateMgr->assign('pimIssueNav', $op);
+        } elseif ($op === 'view') {
+            $issue = $templateMgr->getTemplateVars('issue');
+            $current = \APP\facades\Repo::issue()->getCurrent($context->getId(), true);
+            $templateMgr->assign('pimIssueNav', $issue && $current && $issue->getId() === $current->getId() ? 'current' : 'archive');
+        }
+
         return false;
     }
 
