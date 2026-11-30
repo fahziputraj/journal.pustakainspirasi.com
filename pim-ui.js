@@ -1419,16 +1419,15 @@ document.addEventListener('DOMContentLoaded', function () { window.PIM.enhanceEm
   });
 })();
 
-/* Match each Journal Home scroll pane to the space below the masthead. */
+/* Keep the journal identity and scroll targets below the sticky header. */
 document.addEventListener('DOMContentLoaded', function () {
   const layout = document.querySelector('body.pim_public_journal .pim-layout-journal-public');
   if (!layout?.querySelector(':scope > .pkp_structure_main > .page_index_journal')) return;
 
   const page = layout.parentElement;
   const header = page.querySelector(':scope > #mainHeader');
-  const topbar = page.querySelector(':scope > .pim-topbar');
   const strip = page.querySelector(':scope > .pim-journal-strip');
-  if (!header || !topbar || !strip) return;
+  if (!header || !strip) return;
 
   const root = document.documentElement;
   const updateHeaderSize = function () {
@@ -1436,25 +1435,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const totalHeaderHeight = headerHeight + strip.getBoundingClientRect().height;
     root.style.setProperty('--journal-top-header-height', headerHeight + 'px');
     root.style.setProperty('--journal-header-height', totalHeaderHeight + 'px');
-    root.style.setProperty('--journal-chrome-height', totalHeaderHeight + topbar.getBoundingClientRect().height + 'px');
   };
 
   updateHeaderSize();
   const observer = new ResizeObserver(updateHeaderSize);
-  [topbar, header, strip].forEach(function (element) { observer.observe(element); });
-
-  const splitView = matchMedia('(min-width: 1200px) and (min-height: 560px)');
-  const panes = layout.querySelectorAll(':scope > :is(.pim-journal-tools, .pkp_structure_main, .pim-journal-sidebar)');
-  const initialTabIndexes = Array.from(panes, function (pane) { return pane.getAttribute('tabindex'); });
-
-  function syncPaneFocus() {
-    panes.forEach(function (pane, index) {
-      const tabIndex = splitView.matches ? '0' : initialTabIndexes[index];
-      if (tabIndex === null) pane.removeAttribute('tabindex');
-      else pane.setAttribute('tabindex', tabIndex);
-    });
-  }
-
-  syncPaneFocus();
-  splitView.addEventListener('change', syncPaneFocus);
+  observer.observe(header);
+  observer.observe(strip);
 });

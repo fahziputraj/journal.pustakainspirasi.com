@@ -100,7 +100,7 @@
 <div class="journal-navigation-feedback">
 	<span class="journal-navigation-status" role="status" data-loading-label="{translate|escape key="common.loading"}"></span>
 </div>
-<script src="{$baseUrl}/pim-ui.js?v=20261130-1"></script>
+<script src="{$baseUrl}/pim-ui.js?v=20261130-2"></script>
 
 {load_script context="frontend"}
 

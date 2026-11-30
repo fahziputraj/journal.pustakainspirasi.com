@@ -827,7 +827,7 @@ html:root body[class] .pim-journals-grid .pim-card-actions {
   margin-top: auto !important;
 }
 
-/* Journal Home: pin the masthead and keep separate scroll areas in the three-column layout. */
+/* Keep the Journal Home masthead visible while the page scrolls. */
 @media (min-height: 360px) {
   html:has(body.pim_public_journal .page_index_journal) {
     scroll-padding-block-start: calc(var(--journal-header-height, 8rem) + 0.5rem);
@@ -843,29 +843,6 @@ html:root body[class] .pim-journals-grid .pim-card-actions {
     position: sticky;
     inset-block-start: var(--journal-top-header-height, 5.5rem);
     z-index: 90;
-  }
-}
-
-@media (min-width: 1200px) and (min-height: 560px) {
-  :root body.pim_public_journal .pim-layout-journal-public:has(> .pkp_structure_main > .page_index_journal) {
-    box-sizing: border-box !important;
-    block-size: calc(100dvh - var(--journal-chrome-height, 10rem)) !important;
-    min-block-size: 0;
-    flex: none !important;
-    align-items: stretch !important;
-    grid-template-rows: minmax(0, 1fr) !important;
-  }
-  :root body.pim_public_journal .pim-layout-journal-public:has(> .pkp_structure_main > .page_index_journal) > :is(.pim-journal-tools, .pkp_structure_main, .pim-journal-sidebar) {
-    min-block-size: 0 !important;
-    align-self: stretch !important;
-    overflow: auto !important;
-    scroll-padding-block: 0.75rem;
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--pim2-accent-hover) 42%, transparent) transparent;
-  }
-  body.pim_public_journal .pim-layout-journal-public:has(> .pkp_structure_main > .page_index_journal) > :focus-visible {
-    outline: 2px solid var(--pim2-accent-hover);
-    outline-offset: -3px;
   }
 }
 
