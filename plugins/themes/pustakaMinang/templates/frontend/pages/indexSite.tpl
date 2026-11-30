@@ -216,6 +216,8 @@
 
   </div>
 
+  {include file="frontend/components/journalPartnerships.tpl" showPartnerJournal=true}
+
   {* pim-hub-about:start  Real About and Contact sections: the portal has no OJS About page (/index/about redirects to Login). *}
   <section class="pim-hub-about" id="pim-about" aria-labelledby="pimAboutTitle">
     <div class="pim-hub-about__text">

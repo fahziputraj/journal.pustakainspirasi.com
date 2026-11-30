@@ -209,6 +209,7 @@
 		<div class="pim-issues-grid"></div>
 	</section>
 
+	{include file="frontend/components/journalPartnerships.tpl" showPartnerJournal=false}
 </div><!-- .page -->
 
 {include file="frontend/components/footer.tpl"}

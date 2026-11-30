@@ -68,6 +68,7 @@ class IndexHandler extends PKPIndexHandler
         if ($journal) {
             // Assign header and content for home page
             $templateMgr->assign([
+                'journalPartnerships' => $this->getJournalPartnerships([$journal], $request->getBaseUrl()),
                 'additionalHomeContent' => $journal->getLocalizedData('additionalHomeContent'),
                 'homepageImage' => $journal->getLocalizedData('homepageImage'),
                 'homepageImageAltText' => $journal->getLocalizedData('homepageImageAltText'),
@@ -91,15 +92,70 @@ class IndexHandler extends PKPIndexHandler
                 $request->redirect($journal->getPath());
             }
 
+            $journals = $journalDao->getAll(true)->toArray();
             $templateMgr->assign([
                 'pageTitleTranslated' => $site->getLocalizedTitle(),
                 'about' => $site->getLocalizedAbout(),
                 'journalFilesPath' => $request->getBaseUrl() . '/' . Config::getVar('files', 'public_files_dir') . '/journals/',
-                'journals' => $journalDao->getAll(true)->toArray(),
+                'journals' => $journals,
+                'journalPartnerships' => $this->getJournalPartnerships($journals, $request->getBaseUrl()),
                 'site' => $site,
             ]);
             $templateMgr->setCacheability(TemplateManager::CACHEABILITY_PUBLIC);
             $templateMgr->display('frontend/pages/indexSite.tpl');
         }
+    }
+
+    /**
+     * Return public partners for the journals on this page.
+     * The data file lives with OJS uploads so it survives code deployments.
+     */
+    private function getJournalPartnerships($journals, $baseUrl): array
+    {
+        $filesDir = Config::getVar('files', 'files_dir');
+        if (!$filesDir) {
+            return [];
+        }
+
+        $file = rtrim($filesDir, '/\\') . '/journal-partnerships.json';
+        $json = is_file($file) && is_readable($file) ? @file_get_contents($file) : false;
+        $byJournal = $json === false ? null : json_decode($json, true);
+        if (!is_array($byJournal)) {
+            return [];
+        }
+
+        $logoDir = rtrim(Config::getVar('files', 'public_files_dir', 'public'), '/\\') . '/partnerships/';
+        $partnerships = [];
+        foreach ($journals as $journal) {
+            $path = $journal->getPath();
+            $entries = $byJournal[$path] ?? null;
+            if (!is_array($entries)) {
+                continue;
+            }
+
+            foreach ($entries as $entry) {
+                $name = $entry['name'] ?? null;
+                if (!is_string($name) || trim($name) === '') {
+                    continue;
+                }
+
+                $url = $entry['url'] ?? null;
+                $hasUrl = is_string($url) && stripos($url, 'https://') === 0 && filter_var($url, FILTER_VALIDATE_URL);
+                $logo = $entry['logo'] ?? null;
+                $hasLogo = is_string($logo)
+                    && preg_match('/\A[a-z0-9][a-z0-9._-]*\.(?:avif|webp|png|jpe?g)\z/i', $logo)
+                    && is_file($logoDir . $logo);
+
+                $partnerships[] = [
+                    'name' => trim($name),
+                    'url' => $hasUrl ? $url : null,
+                    'logoUrl' => $hasLogo ? $baseUrl . '/' . ltrim($logoDir, '/') . $logo : null,
+                    'journalPath' => $path,
+                    'journalName' => $journal->getLocalizedName(),
+                ];
+            }
+        }
+
+        return $partnerships;
     }
 }
