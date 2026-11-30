@@ -97,7 +97,10 @@
 
 </div><!-- pkp_structure_page -->
 
-<script src="{$baseUrl}/pim-ui.js?v=20261128-4"></script>
+<div class="journal-navigation-feedback">
+	<span class="journal-navigation-status" role="status" data-loading-label="{translate|escape key="common.loading"}"></span>
+</div>
+<script src="{$baseUrl}/pim-ui.js?v=20261130-1"></script>
 
 {load_script context="frontend"}
 

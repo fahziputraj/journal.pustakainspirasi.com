@@ -826,3 +826,101 @@ html:root body[class] .pim-journals-grid .pim-journal-card {
 html:root body[class] .pim-journals-grid .pim-card-actions {
   margin-top: auto !important;
 }
+
+/* Journal Home: pin the masthead and keep separate scroll areas in the three-column layout. */
+@media (min-height: 360px) {
+  html:has(body.pim_public_journal .page_index_journal) {
+    scroll-padding-block-start: calc(var(--journal-header-height, 8rem) + 0.5rem);
+  }
+  body.pim_public_journal:has(.page_index_journal) {
+    overflow-x: clip !important;
+  }
+  body.pim_public_journal:has(.page_index_journal) > .pkp_structure_page > #mainHeader {
+    position: sticky !important;
+    inset-block-start: 0 !important;
+  }
+  body.pim_public_journal:has(.page_index_journal) > .pkp_structure_page > .pim-journal-strip {
+    position: sticky;
+    inset-block-start: var(--journal-top-header-height, 5.5rem);
+    z-index: 90;
+  }
+}
+
+@media (min-width: 1200px) and (min-height: 560px) {
+  :root body.pim_public_journal .pim-layout-journal-public:has(> .pkp_structure_main > .page_index_journal) {
+    box-sizing: border-box !important;
+    block-size: calc(100dvh - var(--journal-chrome-height, 10rem)) !important;
+    align-items: stretch !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+  }
+  :root body.pim_public_journal .pim-layout-journal-public:has(> .pkp_structure_main > .page_index_journal) > :is(.pim-journal-tools, .pkp_structure_main, .pim-journal-sidebar) {
+    min-block-size: 0 !important;
+    align-self: stretch !important;
+    overflow: auto !important;
+    scroll-padding-block: 0.75rem;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--pim2-accent-hover) 42%, transparent) transparent;
+  }
+  body.pim_public_journal .pim-layout-journal-public:has(> .pkp_structure_main > .page_index_journal) > :focus-visible {
+    outline: 2px solid var(--pim2-accent-hover);
+    outline-offset: -3px;
+  }
+}
+
+/* Interactive links in the portal and article lists use the existing hover color. */
+:root body[class] :is(.pim-view-link, .pim-article-title a, .pim-journal-submit, .pim-journal-tools a, .pim-journal-sidebar .pkp_block a):is(:hover, :focus-visible) {
+  text-decoration: none !important;
+}
+
+/* Pending document navigation, with a delayed tint for slower responses. */
+.journal-navigation-status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.journal-navigation-feedback[data-loading]::before,
+.journal-navigation-feedback[data-loading]::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+}
+
+.journal-navigation-feedback[data-loading]::before {
+  inset: 0;
+  z-index: 11000;
+  background: rgb(17 24 39 / 7%);
+  animation: journal-navigation-dim 140ms ease-out 220ms both;
+}
+
+.journal-navigation-feedback[data-loading]::after {
+  inset: 0 auto auto 0;
+  z-index: 11001;
+  inline-size: clamp(4.5rem, 36vw, 30rem);
+  block-size: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--pim2-accent);
+  animation: journal-navigation-progress 1.05s ease-in-out infinite;
+}
+
+@keyframes journal-navigation-dim {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes journal-navigation-progress {
+  from { transform: translateX(-70%); }
+  to { transform: translateX(100vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-navigation-feedback[data-loading]::before {
+    animation-duration: 0s;
+  }
+  .journal-navigation-feedback[data-loading]::after {
+    animation: none !important;
+  }
+}

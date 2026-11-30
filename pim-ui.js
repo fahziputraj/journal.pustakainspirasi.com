@@ -1340,3 +1340,121 @@ window.PIM.enhanceEmptyStates = function (root) {
   }
 };
 document.addEventListener('DOMContentLoaded', function () { window.PIM.enhanceEmptyStates(document); });
+
+/* Show feedback for native same-site navigation while the next page loads. */
+(function () {
+  const feedback = document.querySelector('.journal-navigation-feedback');
+  const status = feedback?.querySelector('[role="status"]');
+  if (!status) return;
+
+  const baseTarget = document.querySelector('base[target]')?.target;
+  let activationTimer;
+  let resetTimer;
+
+  function reset() {
+    clearTimeout(activationTimer);
+    clearTimeout(resetTimer);
+    feedback.removeAttribute('data-loading');
+    status.textContent = '';
+  }
+
+  function isPageNavigation(url, target) {
+    return (!target || target.toLowerCase() === '_self')
+      && url.origin === location.origin
+      && !/\/(?:article|issue)\/download(?:\/|$)|\.(?:pdf|docx?|xlsx?|pptx?|zip|csv|png|jpe?g|webp|svg|mp[34])$/i.test(url.pathname);
+  }
+
+  function showAfterEvent(event) {
+    clearTimeout(activationTimer);
+    activationTimer = setTimeout(function () {
+      if (event.defaultPrevented) return;
+
+      if (!feedback.hasAttribute('data-loading')) {
+        feedback.setAttribute('data-loading', '');
+        status.textContent = status.dataset.loadingLabel;
+      }
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(reset, 15000);
+    }, 0);
+  }
+
+  document.addEventListener('click', function (event) {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    const link = event.target instanceof Element && event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download')) return;
+
+    if (!isPageNavigation(link, link.getAttribute('target') || baseTarget)) return;
+    if (link.pathname === location.pathname && link.search === location.search) return;
+
+    showAfterEvent(event);
+  });
+
+  document.addEventListener('submit', function (event) {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+
+    const button = event.submitter;
+    const method = button?.getAttribute('formmethod') || form.method;
+    const target = button?.getAttribute('formtarget') || form.getAttribute('target') || baseTarget;
+    if (method.toLowerCase() === 'dialog') return;
+
+    let url;
+    try {
+      url = new URL(button?.getAttribute('formaction') || form.action, document.baseURI);
+    } catch {
+      return;
+    }
+    if (!isPageNavigation(url, target)) return;
+
+    showAfterEvent(event);
+  });
+
+  window.addEventListener('pagehide', reset);
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) reset();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') reset();
+  });
+})();
+
+/* Match each Journal Home scroll pane to the space below the masthead. */
+document.addEventListener('DOMContentLoaded', function () {
+  const layout = document.querySelector('body.pim_public_journal .pim-layout-journal-public');
+  if (!layout?.querySelector(':scope > .pkp_structure_main > .page_index_journal')) return;
+
+  const page = layout.parentElement;
+  const header = page.querySelector(':scope > #mainHeader');
+  const topbar = page.querySelector(':scope > .pim-topbar');
+  const strip = page.querySelector(':scope > .pim-journal-strip');
+  if (!header || !topbar || !strip) return;
+
+  const root = document.documentElement;
+  const updateHeaderSize = function () {
+    const headerHeight = header.getBoundingClientRect().height;
+    const totalHeaderHeight = headerHeight + strip.getBoundingClientRect().height;
+    root.style.setProperty('--journal-top-header-height', headerHeight + 'px');
+    root.style.setProperty('--journal-header-height', totalHeaderHeight + 'px');
+    root.style.setProperty('--journal-chrome-height', totalHeaderHeight + topbar.getBoundingClientRect().height + 'px');
+  };
+
+  updateHeaderSize();
+  const observer = new ResizeObserver(updateHeaderSize);
+  [topbar, header, strip].forEach(function (element) { observer.observe(element); });
+
+  const splitView = matchMedia('(min-width: 1200px) and (min-height: 560px)');
+  const panes = layout.querySelectorAll(':scope > :is(.pim-journal-tools, .pkp_structure_main, .pim-journal-sidebar)');
+  const initialTabIndexes = Array.from(panes, function (pane) { return pane.getAttribute('tabindex'); });
+
+  function syncPaneFocus() {
+    panes.forEach(function (pane, index) {
+      const tabIndex = splitView.matches ? '0' : initialTabIndexes[index];
+      if (tabIndex === null) pane.removeAttribute('tabindex');
+      else pane.setAttribute('tabindex', tabIndex);
+    });
+  }
+
+  syncPaneFocus();
+  splitView.addEventListener('change', syncPaneFocus);
+});

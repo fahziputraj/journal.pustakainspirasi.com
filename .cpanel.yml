@@ -17,6 +17,7 @@ deployment:
     - /bin/cp $THEME/styles/pim-layout.css $DEPLOYPATH/$THEME/styles/pim-layout.css
     - /bin/cp $THEME/styles/pim-v2.css $DEPLOYPATH/$THEME/styles/pim-v2.css
     - /bin/cp $THEME/styles/pim-refine.css $DEPLOYPATH/$THEME/styles/pim-refine.css
+    - /bin/cp $THEME/styles/pim-hero.css $DEPLOYPATH/$THEME/styles/pim-hero.css
     - /bin/cp $THEME/styles/pim-backend.css $DEPLOYPATH/$THEME/styles/pim-backend.css
     - /bin/cp $THEME/images/pim-logo.png $THEME/images/favicon-32.png $THEME/images/apple-touch-icon.png $DEPLOYPATH/$THEME/images/
     - /bin/cp $THEME/templates/frontend/components/header.tpl $DEPLOYPATH/$THEME/templates/frontend/components/header.tpl
