@@ -21,6 +21,7 @@ use APP\facades\Repo;
 use APP\journal\JournalDAO;
 use APP\observers\events\UsageEvent;
 use APP\pages\issue\IssueHandler;
+use APP\statistics\PortalVisitorCounter;
 use APP\template\TemplateManager;
 use PKP\config\Config;
 use PKP\db\DAORegistry;
@@ -95,6 +96,7 @@ class IndexHandler extends PKPIndexHandler
             $journals = $journalDao->getAll(true)->toArray();
             $templateMgr->assign([
                 'pageTitleTranslated' => $site->getLocalizedTitle(),
+                'portalHome' => true,
                 'about' => $site->getLocalizedAbout(),
                 'journalFilesPath' => $request->getBaseUrl() . '/' . Config::getVar('files', 'public_files_dir') . '/journals/',
                 'journals' => $journals,
@@ -104,6 +106,15 @@ class IndexHandler extends PKPIndexHandler
             $templateMgr->setCacheability(TemplateManager::CACHEABILITY_PUBLIC);
             $templateMgr->display('frontend/pages/indexSite.tpl');
         }
+    }
+
+    public function portalVisitors($args, $request): void
+    {
+        if ($request->getJournal()) {
+            http_response_code(404);
+            return;
+        }
+        PortalVisitorCounter::respond((string) Config::getVar('files', 'files_dir'), $request->getBaseUrl());
     }
 
     /**

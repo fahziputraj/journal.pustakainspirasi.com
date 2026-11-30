@@ -3,6 +3,72 @@ document.addEventListener('DOMContentLoaded', function() {
     icon.setAttribute('aria-hidden', 'true');
   });
 
+  function syncJournalSidebarIssn(sidebar, issn) {
+    if (!sidebar) return;
+
+    var labelPattern = /^(?:e[\s-]*issn(?:[\s-]+(?:online|elektronik))?|issn[\s-]+(?:online|elektronik))$/i;
+    var valuePattern = /^(?:[\dX]{4}-?[\dX]{4}|[-–—]+|in process|coming soon|pending|dalam proses|belum tersedia)$/i;
+    var contentSelector = 'a[href], img, svg, iframe, audio, video, input, button, form';
+    var issnAsset = 'a[href*="issn.brin.go.id/" i], a[href*="issn.perpusnas.go.id/" i], a[href*="portal.issn.org/" i], img[alt*="ISSN" i], img[src*="issn-online" i]';
+    var placed = false;
+
+    function issnLink() {
+      var link = document.createElement('a');
+      link.className = 'journal-online-issn-link';
+      link.href = 'https://portal.issn.org/resource/ISSN/' + encodeURIComponent(issn);
+      link.rel = 'external';
+      link.textContent = 'E-ISSN ' + issn;
+      return link;
+    }
+
+    sidebar.querySelectorAll('.block_custom :is(td, th, h2, h3, h4, h5, h6, p, li)').forEach(function(label) {
+      if (!sidebar.contains(label) || (!label.matches('td, th') && label.closest('td, th'))) return;
+      var text = label.textContent.replace(/[:：]/g, '').replace(/[‐‑–—]/g, '-').trim();
+      if (!labelPattern.test(text)) return;
+
+      var entry = label;
+      var row = label.closest('tr');
+      var next = label.nextElementSibling;
+      if (row && row.cells.length === 1) {
+        entry = row;
+        next = row.closest('table').rows[row.rowIndex + 1];
+      }
+      if (next && next.matches('tr, p, li')) {
+        var nextText = next.textContent.trim();
+        var contents = next.querySelectorAll(contentSelector);
+        var issnAssets = next.querySelectorAll(issnAsset);
+        var issnOnly = issnAssets.length && Array.from(contents).every(function(element) {
+          return element.matches(issnAsset) || element.closest(issnAsset);
+        });
+        if ((!contents.length || issnOnly) && (!nextText || valuePattern.test(nextText))) {
+          next.remove();
+        }
+      }
+
+      if (!issn || placed) {
+        entry.remove();
+      } else {
+        label.replaceChildren(issnLink());
+        placed = true;
+      }
+    });
+
+    if (issn && !placed) {
+      var block = document.createElement('div');
+      block.className = 'pkp_block journal-online-issn';
+      var content = document.createElement('div');
+      content.className = 'content';
+      var item = document.createElement('p');
+      item.append(issnLink());
+      content.append(item);
+      block.append(content);
+      sidebar.append(block);
+    }
+  }
+
+  var sidebar = document.querySelector('.pim-journal-sidebar');
+  syncJournalSidebarIssn(sidebar, sidebar && sidebar.dataset.onlineIssn);
+
   // Ignore empty editor spacers in the two legacy journal blocks, while keeping
   // authored text, links, media and interactive widgets intact in the DOM.
   function isJournalSpacer(node) {
@@ -635,6 +701,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     publicJournalSidebar.querySelectorAll('.pim-sidebar-section').forEach(function(section) {
+      if (section.querySelector('.journal-online-issn-link')) return;
       var clone = section.cloneNode(true);
       clone.querySelectorAll('.pim-sidebar-section-title, script, style').forEach(function(node) {
         node.remove();
@@ -1417,6 +1484,47 @@ document.addEventListener('DOMContentLoaded', function () { window.PIM.enhanceEm
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') reset();
   });
+})();
+
+/* Record a browser once and display the aggregate on the portal homepage. */
+(function () {
+  const footer = document.querySelector('[data-portal-visitor-url]');
+  if (!footer) return;
+  const endpoint = new URL(footer.dataset.portalVisitorUrl, location.href);
+  if (endpoint.origin !== location.origin) return;
+
+  const total = footer.querySelector('[data-portal-visitor-total]');
+  const cookie = 'ojs_portal_visitor_seen=1';
+  const hasVisited = () => document.cookie.split(';').some(value => value.trim() === cookie);
+
+  async function update() {
+    const register = navigator.cookieEnabled && !hasVisited();
+    if (!register && !total) return;
+
+    const response = await fetch(endpoint, register
+      ? {method: 'POST', headers: {'X-OJS-Portal-Visit': '1'}, keepalive: true}
+      : {cache: 'no-store'});
+    if (!total || !response.ok) return;
+
+    const data = await response.json();
+    if (!Number.isSafeInteger(data.total) || data.total < 0) return;
+
+    const language = document.documentElement.lang || 'en';
+    total.querySelector('strong').textContent = new Intl.NumberFormat(language).format(data.total);
+    if (typeof data.since === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.since)) {
+      const date = new Date(data.since + 'T00:00:00Z');
+      const since = total.querySelector('small');
+      since.querySelector('time').dateTime = data.since;
+      since.querySelector('time').textContent = new Intl.DateTimeFormat(language, {dateStyle: 'medium', timeZone: 'UTC'}).format(date);
+      since.hidden = false;
+    }
+    total.hidden = false;
+  }
+
+  const pending = navigator.locks && navigator.cookieEnabled && !hasVisited()
+    ? navigator.locks.request('ojs-portal-visitor', update)
+    : update();
+  pending.catch(() => {});
 })();
 
 /* Keep the journal identity and scroll targets below the sticky header. */

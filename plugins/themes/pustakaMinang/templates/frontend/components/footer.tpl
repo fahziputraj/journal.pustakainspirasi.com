@@ -20,8 +20,8 @@
 		{capture assign="sidebarCode"}{call_hook name="Templates::Common::Sidebar"}{/capture}
 		{capture assign="pimEditorialMastheadUrl"}{url page="about" op="editorialMasthead"}{/capture}
 		{assign var="sidebarCode" value=$sidebarCode|pim_normalize_editorial_team_urls:$pimEditorialMastheadUrl}
-		{if $sidebarCode|trim}
-			<div class="pkp_structure_sidebar left pim-journal-sidebar" id="pimJournalLinksPanel" role="complementary" aria-label="{translate|escape key="common.navigation.sidebar"}">
+		{if $sidebarCode|trim || $pimIssn.online}
+			<div class="pkp_structure_sidebar left pim-journal-sidebar" id="pimJournalLinksPanel" role="complementary" aria-label="{translate|escape key="common.navigation.sidebar"}" data-online-issn="{$pimIssn.online|default:''|escape}">
 				{$sidebarCode}
 			</div><!-- pim-journal-sidebar -->
 		{/if}
@@ -29,7 +29,7 @@
 
 </div><!-- pkp_structure_content -->
 
-<footer class="footer pkp_structure_footer_wrapper" role="contentinfo">
+<footer class="footer pkp_structure_footer_wrapper" role="contentinfo"{if !empty($portalHome) || $pimFooterPublicJournalLayout} data-portal-visitor-url="{url context="index" page="index" op="portalVisitors"}"{/if}>
   <div class="pim-container">
     <div class="footer-topline">
       <div>
@@ -81,6 +81,13 @@
       </div>
     </div>
     <div class="footer-bottom">
+      {if !empty($portalHome)}
+        <span class="footer-visitor-total" data-portal-visitor-total hidden>
+          {if $currentLocale == 'id' || $currentLocale == 'id_ID'}Total pengunjung{else}Total visitors{/if}
+          <strong></strong>
+          <small hidden> · {if $currentLocale == 'id' || $currentLocale == 'id_ID'}Sejak{else}Since{/if} <time></time></small>
+        </span>
+      {/if}
       <span>&copy; 2026 <a href="https://journal.pustakainspirasi.com">Pustaka Inspirasi Minang</a>. All rights reserved.</span>
       {assign var="pimLicenseUrl" value=""}
       {if $currentContext}
@@ -100,7 +107,7 @@
 <div class="journal-navigation-feedback">
 	<span class="journal-navigation-status" role="status" data-loading-label="{translate|escape key="common.loading"}"></span>
 </div>
-<script src="{$baseUrl}/pim-ui.js?v=20261130-2"></script>
+<script src="{$baseUrl}/pim-ui.js?v=20261130-4"></script>
 
 {load_script context="frontend"}
 

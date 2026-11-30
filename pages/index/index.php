@@ -19,5 +19,6 @@
 
 switch ($op) {
     case 'index':
+    case 'portalVisitors':
         return new APP\pages\index\IndexHandler();
 }

@@ -10,6 +10,8 @@ deployment:
     - /bin/cp favicon.ico $DEPLOYPATH/favicon.ico
     - /bin/cp pim-ui.js $DEPLOYPATH/pim-ui.js
     - /bin/cp pages/index/IndexHandler.php $DEPLOYPATH/pages/index/IndexHandler.php
+    - /bin/cp pages/index/index.php $DEPLOYPATH/pages/index/index.php
+    - /bin/cp classes/statistics/PortalVisitorCounter.php $DEPLOYPATH/classes/statistics/PortalVisitorCounter.php
     - /bin/cp classes/issue/IssueAction.php $DEPLOYPATH/classes/issue/IssueAction.php
     - /bin/cp lib/pkp/classes/core/PKPPageRouter.php $DEPLOYPATH/lib/pkp/classes/core/PKPPageRouter.php
     - /bin/cp lib/pkp/pages/dashboard/PKPDashboardHandler.php $DEPLOYPATH/lib/pkp/pages/dashboard/PKPDashboardHandler.php
