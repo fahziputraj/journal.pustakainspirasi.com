@@ -850,6 +850,8 @@ html:root body[class] .pim-journals-grid .pim-card-actions {
   :root body.pim_public_journal .pim-layout-journal-public:has(> .pkp_structure_main > .page_index_journal) {
     box-sizing: border-box !important;
     block-size: calc(100dvh - var(--journal-chrome-height, 10rem)) !important;
+    min-block-size: 0;
+    flex: none !important;
     align-items: stretch !important;
     grid-template-rows: minmax(0, 1fr) !important;
   }
